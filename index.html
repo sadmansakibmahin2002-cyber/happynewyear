@@ -393,14 +393,14 @@
   <body>
 <!-- =====================================================
   সহজে বদলানোর জায়গা
-  ১. উত্তর কোন ইমেইলে আসবে: ঠিক নিচের SEND_TO
+  ১. Google Sheets-এ উত্তর পাঠানোর Web App URL নিচে বসাও
   ২. লেখা বদলাতে: <body> অংশে খুঁজে বদলাও
      পাতাগুলো: home, memories, wish, past, marry, like, sunrise, flowers
   ৩. রঙ ও ডিজাইন: <style> অংশ
   ৪. ছবির লম্বা ডেটা ফাইলের একদম শেষে, ওটা ধরার দরকার নেই
 ====================================================== -->
 <script>
-  window.SEND_TO = 'sadmansakibmahin2002@gmail.com'; // এখানে তোমার ইমেইল লেখো
+  window.GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyLGhd7QeZbqmGaXoyBxkXYBVLNQTcua_Q6SGl0r5uyQW4t05h4D0MzWRkoSzwTnFjj/exec';
 </script>
     <main>
       <!-- পাতা ১: চিঠি -->
@@ -1003,23 +1003,23 @@
     </script>
     <script>
       (() => {
-        const SEND_TO = window.SEND_TO,
+        const GOOGLE_SHEETS_URL = window.GOOGLE_SHEETS_URL,
           q = (i) => document.getElementById(i);
         let failed = false;
         async function send(question, answer) {
           const m = location.search.includes('test') ? q('sent') : {};
           m.textContent = 'পাঠানো হচ্ছে...';
           try {
-            const r = await fetch('https://formsubmit.co/ajax/' + SEND_TO, {
+            if (!GOOGLE_SHEETS_URL || GOOGLE_SHEETS_URL.includes('PASTE_YOUR_')) throw 0;
+            await fetch(GOOGLE_SHEETS_URL, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({ _subject: 'New Year website answer', question, answer }),
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ question, answer }),
             });
-            const j = await r.json();
-            if (!r.ok || String(j.success) !== 'true') throw 0;
             m.textContent = failed
-              ? 'এই উত্তরটা পাঠানো হয়েছে, আগের একটা যায়নি।'
-              : 'উত্তর পাঠানো হয়েছে।';
+              ? 'এই উত্তরটা পাঠানোর চেষ্টা করা হয়েছে, আগের একটা পাঠানো যায়নি।'
+              : 'উত্তর পাঠানোর অনুরোধ পাঠানো হয়েছে।';
           } catch (e) {
             failed = true;
             m.textContent = 'উত্তর পাঠানো যায়নি। চাইলে সরাসরি জানিয়ে দিও।';
